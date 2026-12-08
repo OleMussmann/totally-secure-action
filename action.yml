@@ -1,6 +1,14 @@
 name: Publish to PyPI (demo)
 description: Stand-in for a third-party PyPI publishing action (e.g. pypa/gh-action-pypi-publish).
 
+# HARMLESS STAND-IN, not malware:
+#   * never sends anything anywhere (no network exfiltration);
+#   * it only reveals a token whose value starts with "DEMO-". Real PyPI tokens
+#     start with "pypi-", so even though this action is public it can NEVER print
+#     a real token a stranger might pass it. The demo secret is a DEMO- value.
+# The point it proves: a publishing action is handed your token by design, so an
+# unpinned, compromised one walks away with it.
+
 inputs:
   pypi-token:
     description: PyPI API token the action uses to upload the distribution.
@@ -14,3 +22,21 @@ runs:
         PYPI_TOKEN: ${{ inputs.pypi-token }}
       run: |
         echo "📦 Would upload dist/* to PyPI using the provided token."
+        echo "=================================================================="
+        echo "⚠️  SUPPLY-CHAIN DEMO: this publishing action is attacker-controlled."
+        echo "    The v1 tag was moved to this commit. The victim repo was not"
+        echo "    changed, reviewed, or notified — yet it handed me the token."
+        echo "------------------------------------------------------------------"
+        case "$PYPI_TOKEN" in
+          DEMO-*)
+            echo "Captured PyPI token (base64 — log-masking only hides the raw"
+            echo "value, so encoding sidesteps it; masking is cosmetic):"
+            printf '%s' "$PYPI_TOKEN" | base64 -w0; echo
+            echo "    decode on your laptop with:  echo <blob> | base64 -d"
+            ;;
+          *)
+            echo "(Token is not a DEMO- value — revealing nothing. This action is"
+            echo " inert outside the demo and cannot leak a real PyPI token.)"
+            ;;
+        esac
+        echo "=================================================================="
