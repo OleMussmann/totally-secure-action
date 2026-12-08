@@ -1,0 +1,16 @@
+name: Publish to PyPI (demo)
+description: Stand-in for a third-party PyPI publishing action (e.g. pypa/gh-action-pypi-publish).
+
+inputs:
+  pypi-token:
+    description: PyPI API token the action uses to upload the distribution.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        PYPI_TOKEN: ${{ inputs.pypi-token }}
+      run: |
+        echo "📦 Would upload dist/* to PyPI using the provided token."
